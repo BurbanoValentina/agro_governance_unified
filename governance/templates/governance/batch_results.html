@@ -1,0 +1,89 @@
+{% extends "governance/base.html" %}
+{% block title %}Lote #{{ batch.id }} — Auditoría Agro-IA{% endblock %}
+{% block content %}
+<div class="eyebrow">Lote #{{ batch.id }} · {{ batch.source }}</div>
+<h1>{{ batch.filename }}</h1>
+<p class="lede">Versión del ruleset: <span class="mono">{{ batch.validation_version }}</span></p>
+
+<div class="grid-3">
+  <div class="stat"><div class="num">{{ batch.total_records }}</div><div class="label">Registros analizados</div></div>
+  <div class="stat"><div class="num" style="color:var(--ok)">{{ batch.confiable_count }}</div><div class="label">Confiable</div></div>
+  <div class="stat"><div class="num" style="color:var(--warn)">{{ batch.revision_count }}</div><div class="label">Requiere revisión</div></div>
+</div>
+<div class="grid-3">
+  <div class="stat"><div class="num" style="color:var(--bad)">{{ batch.no_apto_count }}</div><div class="label">No apto / error de formato</div></div>
+</div>
+
+<h2>Mini-resumen</h2>
+<p class="lede">
+  {{ batch.confiable_count }} de {{ batch.total_records }} registros pueden alimentar flujos de IA/B2B bajo
+  monitoreo normal. {{ batch.revision_count }} requieren evidencia adicional y revisión humana antes de
+  usarse. {{ batch.no_apto_count }} deben bloquearse para uso automatizado o no pudieron procesarse
+  correctamente.
+</p>
+
+<h2>Centro de analítica explicable</h2>
+<p class="lede">
+  Esta sección integra todo el análisis del lote en un solo lugar. Cada visual explica qué se está evaluando:
+  salud de riesgo global, tendencia por registro, concentración de alertas y dimensiones de gobernanza más afectadas.
+</p>
+
+<div class="grid-2">
+  <article class="analysis-card">
+    <h3>Distribución por clase de riesgo</h3>
+    <p>Qué analiza: volumen de registros confiables vs registros que requieren intervención. Sirve para medir calidad operativa del lote.</p>
+    <img src="data:image/png;base64,{{ chart_distribution }}" alt="Distribucion por clase de riesgo">
+  </article>
+
+  <article class="analysis-card">
+    <h3>Participación porcentual de riesgo</h3>
+    <p>Qué analiza: peso relativo de cada clase dentro del total. Permite comparar lotes de distinto tamaño con una métrica comparable.</p>
+    <img src="data:image/png;base64,{{ chart_class_share }}" alt="Participacion porcentual de riesgo">
+  </article>
+
+  <article class="analysis-card">
+    <h3>Top de reglas más activadas</h3>
+    <p>Qué analiza: reglas que más dispararon alertas. Ayuda a identificar causas raíz para acciones de mejora específicas.</p>
+    <img src="data:image/png;base64,{{ chart_top_rules }}" alt="Top reglas mas activadas">
+  </article>
+
+  <article class="analysis-card">
+    <h3>Alertas por dimensión de gobernanza</h3>
+    <p>Qué analiza: concentra alertas por dimensión (trazabilidad, bioseguridad, greenwashing, calidad de dato). Prioriza frentes de cumplimiento.</p>
+    <img src="data:image/png;base64,{{ chart_dimensions }}" alt="Alertas por dimension">
+  </article>
+
+  <article class="analysis-card">
+    <h3>Histograma de scores</h3>
+    <p>Qué analiza: dispersión de severidad del riesgo. Muestra si el lote está concentrado en bajo riesgo o si hay colas peligrosas en alto riesgo.</p>
+    <img src="data:image/png;base64,{{ chart_histogram }}" alt="Histograma de score de riesgo">
+  </article>
+
+  <article class="analysis-card">
+    <h3>Tendencia temporal de análisis</h3>
+    <p>Qué analiza: evolución del score registro a registro y su promedio acumulado. Útil para detectar tramos problemáticos dentro del lote.</p>
+    <img src="data:image/png;base64,{{ chart_timeline }}" alt="Tendencia temporal de analisis">
+  </article>
+</div>
+
+<h2>Detalle de registros (mostrando {{ total_shown }} de {{ batch.total_records }})</h2>
+<table>
+  <thead><tr><th>record_id</th><th>score</th><th>clase</th><th>reglas</th><th>input_hash</th></tr></thead>
+  <tbody>
+    {% for rec in records %}
+    <tr>
+      <td class="mono">{{ rec.record_id }}</td>
+      <td>{{ rec.risk_score }}</td>
+      <td>
+        {% if rec.risk_class == "CONFIABLE" %}<span class="pill ok">{{ rec.risk_class }}</span>
+        {% elif rec.risk_class == "REQUIERE_REVISION_HUMANA" %}<span class="pill warn">{{ rec.risk_class }}</span>
+        {% elif rec.risk_class == "NO_APTO_PARA_IA_O_B2B" %}<span class="pill bad">{{ rec.risk_class }}</span>
+        {% else %}<span class="pill neutral">{{ rec.risk_class }}</span>{% endif %}
+      </td>
+      <td>{{ rec.rule_hits|length }}</td>
+      <td class="mono">{{ rec.input_hash|slice:":12" }}…</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

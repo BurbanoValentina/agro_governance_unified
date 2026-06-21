@@ -1,0 +1,67 @@
+{% extends "governance/base.html" %}
+{% block title %}Integridad — Agro Governance{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-label">Cadena de auditoría</div>
+  <h1>Verificación de integridad</h1>
+  <p class="page-desc">
+    Cada evento encadena el hash del anterior. Una alteración en la base de datos
+    invalida la cadena completa.
+  </p>
+</div>
+
+<div class="stats-row" style="grid-template-columns: repeat(2, 1fr); max-width:480px;">
+  <div class="stat-box">
+    <div class="value">{{ result.total_events }}</div>
+    <div class="label">Eventos registrados</div>
+  </div>
+  <div class="stat-box">
+    <div class="value" style="font-size:1.25rem; padding-top:4px;">
+      {% if result.valid_chain %}
+        <span class="pill ok">Válida</span>
+      {% else %}
+        <span class="pill bad">Comprometida</span>
+      {% endif %}
+    </div>
+    <div class="label">Estado de la cadena</div>
+  </div>
+</div>
+
+{% if not result.valid_chain %}
+<div class="card" style="border-color:#fecaca; background:var(--bad-bg);">
+  <p style="margin:0; color:var(--bad); font-size:0.875rem;">
+    Eventos afectados: {{ result.invalid_event_ids|join:", " }}
+  </p>
+</div>
+{% endif %}
+
+<h2>Últimos eventos</h2>
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Endpoint</th>
+        <th>Lote</th>
+        <th>Event hash</th>
+        <th>Previous hash</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ev in events %}
+      <tr>
+        <td>{{ ev.id }}</td>
+        <td class="mono">{{ ev.endpoint }}</td>
+        <td>
+          {% if ev.batch_id %}
+            <a href="{% url 'governance:batch_overview' ev.batch_id %}">#{{ ev.batch_id }}</a>
+          {% else %}—{% endif %}
+        </td>
+        <td class="mono">{{ ev.event_hash|slice:":14" }}…</td>
+        <td class="mono">{% if ev.previous_hash %}{{ ev.previous_hash|slice:":14" }}…{% else %}—{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

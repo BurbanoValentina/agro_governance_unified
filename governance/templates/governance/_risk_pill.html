@@ -1,0 +1,9 @@
+{% if risk_class == "CONFIABLE" %}
+  <span class="pill ok">Confiable</span>
+{% elif risk_class == "REQUIERE_REVISION_HUMANA" %}
+  <span class="pill warn">Revisión</span>
+{% elif risk_class == "NO_APTO_PARA_IA_O_B2B" %}
+  <span class="pill bad">No apto</span>
+{% else %}
+  <span class="pill neutral">{{ risk_class }}</span>
+{% endif %}

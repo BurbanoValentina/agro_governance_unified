@@ -1,0 +1,26 @@
+services:
+  web:
+    build: .
+    container_name: agro-governance-web
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py runserver 0.0.0.0:8000"
+    ports:
+      - "8000:8000"
+    env_file: .env
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+
+  telegram-bot:
+    build: .
+    container_name: agro-governance-bot
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py run_telegram_bot"
+    env_file: .env
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      - web
+    restart: unless-stopped

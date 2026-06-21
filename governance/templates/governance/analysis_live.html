@@ -1,0 +1,218 @@
+{% extends "governance/base.html" %}
+{% block title %}Análisis en vivo — Agro Governance{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-label">Sección de análisis</div>
+  <h1>Análisis en tiempo real</h1>
+  <p class="page-desc">
+    Carga un CSV y observa cómo se evalúa cada registro. Los resultados aparecen
+    en la tabla conforme avanza el procesamiento.
+  </p>
+</div>
+
+<div class="card" id="upload-panel">
+  <form id="stream-upload-form" class="upload-row" method="post" enctype="multipart/form-data" data-stream-url="{% url 'governance:analyze_stream' %}">
+    {% csrf_token %}
+    {{ form.csv_file }}
+    <button id="stream-submit-btn" class="btn" type="submit">Iniciar análisis</button>
+  </form>
+  {% if form.csv_file.errors %}
+    <p style="color: var(--bad); margin-top:12px; font-size:0.875rem;">{{ form.csv_file.errors|striptags }}</p>
+  {% endif %}
+</div>
+
+<div id="analysis-panel" style="display:none;">
+  <div class="stats-row">
+    <div class="stat-box">
+      <div class="value" id="sum-total">0</div>
+      <div class="label">Total</div>
+    </div>
+    <div class="stat-box">
+      <div class="value" style="color:var(--ok)" id="sum-confiable">0</div>
+      <div class="label">Confiable</div>
+    </div>
+    <div class="stat-box">
+      <div class="value" style="color:var(--warn)" id="sum-revision">0</div>
+      <div class="label">Revisión</div>
+    </div>
+    <div class="stat-box">
+      <div class="value" style="color:var(--bad)" id="sum-noapto">0</div>
+      <div class="label">No apto</div>
+    </div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-meta">
+      <span id="stream-status">Preparando análisis…</span>
+      <span id="stream-pct">0%</span>
+    </div>
+    <div class="progress-track"><div id="stream-bar" class="progress-bar"></div></div>
+  </div>
+
+  <div class="table-wrap">
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Registro</th>
+            <th>Score</th>
+            <th>Clasificación</th>
+            <th>Alertas</th>
+            <th>Hash</th>
+          </tr>
+        </thead>
+        <tbody id="stream-log-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="idle-panel" class="card empty-state">
+  Selecciona un archivo CSV y pulsa <strong>Iniciar análisis</strong> para ver los resultados aquí.
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function() {
+    const form = document.getElementById("stream-upload-form");
+    const submitBtn = document.getElementById("stream-submit-btn");
+    const uploadPanel = document.getElementById("upload-panel");
+    const analysisPanel = document.getElementById("analysis-panel");
+    const idlePanel = document.getElementById("idle-panel");
+    const statusEl = document.getElementById("stream-status");
+    const pctEl = document.getElementById("stream-pct");
+    const barEl = document.getElementById("stream-bar");
+    const logBody = document.getElementById("stream-log-body");
+    const sumTotal = document.getElementById("sum-total");
+    const sumConfiable = document.getElementById("sum-confiable");
+    const sumRevision = document.getElementById("sum-revision");
+    const sumNoApto = document.getElementById("sum-noapto");
+
+    const classLabels = {
+      CONFIABLE: '<span class="pill ok">Confiable</span>',
+      REQUIERE_REVISION_HUMANA: '<span class="pill warn">Revisión</span>',
+      NO_APTO_PARA_IA_O_B2B: '<span class="pill bad">No apto</span>',
+      ERROR_PROCESAMIENTO: '<span class="pill neutral">Error</span>'
+    };
+
+    function getCsrfToken() {
+      const csrfInput = form.querySelector("input[name='csrfmiddlewaretoken']");
+      return csrfInput ? csrfInput.value : "";
+    }
+
+    function setSummary(summary, total) {
+      const confiable = summary.CONFIABLE || 0;
+      const revision = summary.REQUIERE_REVISION_HUMANA || 0;
+      const noApto = (summary.NO_APTO_PARA_IA_O_B2B || 0) + (summary.ERROR_PROCESAMIENTO || 0);
+      sumConfiable.textContent = confiable;
+      sumRevision.textContent = revision;
+      sumNoApto.textContent = noApto;
+      if (total) sumTotal.textContent = total;
+    }
+
+    function showAnalysis() {
+      idlePanel.style.display = "none";
+      analysisPanel.style.display = "block";
+    }
+
+    async function runAnalysis() {
+      const fileInput = form.querySelector("input[type='file']");
+      if (!fileInput || !fileInput.files || !fileInput.files.length) {
+        alert("Selecciona un archivo CSV antes de iniciar.");
+        return;
+      }
+
+      showAnalysis();
+      logBody.innerHTML = "";
+      setSummary({}, 0);
+      barEl.style.width = "0%";
+      pctEl.textContent = "0%";
+      submitBtn.disabled = true;
+
+      const data = new FormData(form);
+      statusEl.textContent = "Subiendo archivo…";
+
+      try {
+        const response = await fetch(form.dataset.streamUrl, {
+          method: "POST",
+          body: data,
+          headers: { "X-CSRFToken": getCsrfToken() }
+        });
+
+        if (!response.ok || !response.body) {
+          statusEl.textContent = "No se pudo iniciar el análisis.";
+          submitBtn.disabled = false;
+          return;
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder("utf-8");
+        let buffer = "";
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() || "";
+
+          for (const line of lines) {
+            if (!line.trim()) continue;
+            const event = JSON.parse(line);
+
+            if (event.type === "meta") {
+              sumTotal.textContent = event.total;
+              statusEl.textContent = event.filename + " · " + event.total + " registros";
+            }
+
+            if (event.type === "progress") {
+              const pct = Math.min(100, Math.round((event.current / event.total) * 100));
+              barEl.style.width = pct + "%";
+              pctEl.textContent = pct + "%";
+              statusEl.textContent = "Procesando " + event.current + " de " + event.total;
+              setSummary(event.summary || {}, event.total);
+
+              const row = document.createElement("tr");
+              row.className = "row-new";
+              const hashShort = (event.input_hash || "").slice(0, 12);
+              row.innerHTML =
+                "<td>" + event.current + "</td>" +
+                "<td class='mono'>" + event.record_id + "</td>" +
+                "<td>" + event.risk_score + "</td>" +
+                "<td>" + (classLabels[event.risk_class] || event.risk_class) + "</td>" +
+                "<td>" + event.rule_hits + "</td>" +
+                "<td class='mono'>" + hashShort + "…</td>";
+              logBody.insertBefore(row, logBody.firstChild);
+
+              while (logBody.children.length > 200) {
+                logBody.removeChild(logBody.lastChild);
+              }
+            }
+
+            if (event.type === "completed") {
+              barEl.style.width = "100%";
+              pctEl.textContent = "100%";
+              setSummary(event.summary || {}, null);
+              statusEl.textContent = "Análisis completado. Redirigiendo…";
+              setTimeout(function() {
+                window.location.href = event.redirect_url;
+              }, 1200);
+            }
+          }
+        }
+      } catch (error) {
+        statusEl.textContent = "Error durante el análisis. Revisa el archivo e intenta de nuevo.";
+      } finally {
+        submitBtn.disabled = false;
+      }
+    }
+
+    form.addEventListener("submit", function(ev) {
+      ev.preventDefault();
+      runAnalysis();
+    });
+  })();
+</script>
+{% endblock %}

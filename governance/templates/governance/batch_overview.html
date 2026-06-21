@@ -1,0 +1,42 @@
+{% extends "governance/base.html" %}
+{% block title %}Lote #{{ batch.id }} — Agro Governance{% endblock %}
+{% block sub_nav %}{% include "governance/_batch_nav.html" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-label">Lote #{{ batch.id }} · {{ batch.get_source_display }}</div>
+  <h1>{{ batch.filename }}</h1>
+  <p class="page-desc">Ruleset {{ batch.validation_version }}</p>
+</div>
+
+<div class="stats-row">
+  <div class="stat-box">
+    <div class="value">{{ batch.total_records }}</div>
+    <div class="label">Registros</div>
+  </div>
+  <div class="stat-box">
+    <div class="value" style="color:var(--ok)">{{ batch.confiable_count }}</div>
+    <div class="label">Confiable</div>
+  </div>
+  <div class="stat-box">
+    <div class="value" style="color:var(--warn)">{{ batch.revision_count }}</div>
+    <div class="label">Revisión</div>
+  </div>
+  <div class="stat-box">
+    <div class="value" style="color:var(--bad)">{{ batch.no_apto_count }}</div>
+    <div class="label">No apto</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0;">Resumen</h2>
+  <p class="page-desc" style="max-width:none;">
+    De {{ batch.total_records }} registros, {{ batch.confiable_count }} cumplen los criterios
+    para uso automatizado, {{ batch.revision_count }} requieren revisión humana y
+    {{ batch.no_apto_count }} deben bloquearse o presentaron error de formato.
+  </p>
+  <div style="margin-top:20px; display:flex; gap:8px; flex-wrap:wrap;">
+    <a href="{% url 'governance:batch_analytics' batch.id %}" class="btn">Ver analítica</a>
+    <a href="{% url 'governance:batch_records' batch.id %}" class="btn btn-outline">Ver registros</a>
+  </div>
+</div>
+{% endblock %}

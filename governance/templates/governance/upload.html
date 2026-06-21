@@ -1,0 +1,38 @@
+{% extends "governance/base.html" %}
+{% block title %}Inicio — Agro Governance{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-label">Plataforma de validación</div>
+  <h1>Control de descartes agroindustriales</h1>
+  <p class="page-desc">
+    Sube un CSV de registros, evalúa cada fila contra las reglas de gobernanza
+    y obtén un informe con trazabilidad verificable.
+  </p>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0;">Iniciar auditoría</h2>
+  <p class="page-desc" style="margin-bottom:20px;">
+    Ve a la sección de análisis en vivo, carga tu CSV y observa el procesamiento registro a registro.
+  </p>
+  <a href="{% url 'governance:analysis_live' %}" class="btn">Ir a análisis en vivo</a>
+  <p class="page-desc" style="margin-top:16px; font-size:0.8125rem;">
+    Archivo de ejemplo: <span class="mono">sample_data/sample_descartes.csv</span>
+  </p>
+</div>
+
+{% if latest_batch %}
+<div class="card">
+  <h2 style="margin-top:0;">Último lote procesado</h2>
+  <p class="page-desc" style="margin-bottom:16px;">
+    {{ latest_batch.filename }} · {{ latest_batch.total_records }} registros ·
+    {{ latest_batch.created_at|date:"d/m/Y H:i" }}
+  </p>
+  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+    <a href="{% url 'governance:batch_overview' latest_batch.id %}" class="btn btn-outline">Ver resumen</a>
+    <a href="{% url 'governance:batch_analytics' latest_batch.id %}" class="btn btn-outline">Ver analítica</a>
+    <a href="{% url 'governance:batch_records' latest_batch.id %}" class="btn btn-outline">Ver registros</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "governance/base.html" %}
+{% block title %}Analítica — Lote #{{ batch.id }}{% endblock %}
+{% block sub_nav %}{% include "governance/_batch_nav.html" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-label">Analítica · Lote #{{ batch.id }}</div>
+  <h1>Indicadores del lote</h1>
+  <p class="page-desc">{{ batch.filename }} · {{ batch.total_records }} registros analizados</p>
+</div>
+
+<div class="chart-grid">
+  <article class="chart-card">
+    <header>
+      <h3>Distribución por clasificación</h3>
+      <p>Volumen de registros por nivel de riesgo.</p>
+    </header>
+    <img src="data:image/png;base64,{{ chart_distribution }}" alt="Distribución por clasificación">
+  </article>
+
+  <article class="chart-card">
+    <header>
+      <h3>Participación porcentual</h3>
+      <p>Peso relativo de cada clasificación en el total.</p>
+    </header>
+    <img src="data:image/png;base64,{{ chart_class_share }}" alt="Participación porcentual">
+  </article>
+
+  <article class="chart-card">
+    <header>
+      <h3>Reglas más activadas</h3>
+      <p>Reglas que generaron más alertas en el lote.</p>
+    </header>
+    <img src="data:image/png;base64,{{ chart_top_rules }}" alt="Reglas más activadas">
+  </article>
+
+  <article class="chart-card">
+    <header>
+      <h3>Alertas por dimensión</h3>
+      <p>Concentración por área de gobernanza.</p>
+    </header>
+    <img src="data:image/png;base64,{{ chart_dimensions }}" alt="Alertas por dimensión">
+  </article>
+
+  <article class="chart-card">
+    <header>
+      <h3>Distribución de scores</h3>
+      <p>Histograma de severidad del riesgo.</p>
+    </header>
+    <img src="data:image/png;base64,{{ chart_histogram }}" alt="Distribución de scores">
+  </article>
+
+  <article class="chart-card">
+    <header>
+      <h3>Tendencia del análisis</h3>
+      <p>Evolución del score registro a registro.</p>
+    </header>
+    <img src="data:image/png;base64,{{ chart_timeline }}" alt="Tendencia del análisis">
+  </article>
+</div>
+{% endblock %}

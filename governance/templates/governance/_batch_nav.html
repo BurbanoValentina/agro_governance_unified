@@ -1,0 +1,8 @@
+<nav class="sub-nav">
+  <div class="sub-nav-inner">
+    <span class="sub-nav-label">Lote #{{ batch.id }}</span>
+    <a href="{% url 'governance:batch_overview' batch.id %}" class="{% if batch_section == 'overview' %}active{% endif %}">Resumen</a>
+    <a href="{% url 'governance:batch_analytics' batch.id %}" class="{% if batch_section == 'analytics' %}active{% endif %}">Analítica</a>
+    <a href="{% url 'governance:batch_records' batch.id %}" class="{% if batch_section == 'records' %}active{% endif %}">Registros</a>
+  </div>
+</nav>

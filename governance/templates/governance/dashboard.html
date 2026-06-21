@@ -1,0 +1,47 @@
+{% extends "governance/base.html" %}
+{% block title %}Lotes — Agro Governance{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-label">Historial</div>
+  <h1>Lotes procesados</h1>
+  <p class="page-desc">Auditorías registradas desde la web o Telegram, con trazabilidad encadenada.</p>
+</div>
+
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Archivo</th>
+        <th>Origen</th>
+        <th>Registros</th>
+        <th>Confiable</th>
+        <th>Revisión</th>
+        <th>No apto</th>
+        <th>Fecha</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for batch in batches %}
+      <tr>
+        <td><a href="{% url 'governance:batch_overview' batch.id %}">#{{ batch.id }}</a></td>
+        <td>{{ batch.filename }}</td>
+        <td>{% if batch.source == "web" %}<span class="pill ok">Web</span>{% else %}<span class="pill warn">Telegram</span>{% endif %}</td>
+        <td>{{ batch.total_records }}</td>
+        <td>{{ batch.confiable_count }}</td>
+        <td>{{ batch.revision_count }}</td>
+        <td>{{ batch.no_apto_count }}</td>
+        <td class="mono">{{ batch.created_at|date:"d/m/Y H:i" }}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="8" class="empty-state" style="padding:32px;">
+          No hay lotes todavía.
+          <a href="{% url 'governance:analysis_live' %}">Iniciar un análisis</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
