@@ -792,6 +792,67 @@
     });
   </script>
   {% block extra_js %}{% endblock %}
+
+  <!-- Chatbot guía de sección -->
+  <div id="section-chatbot" style="position:fixed;bottom:24px;left:24px;z-index:9999;width:280px;font-family:inherit;">
+    <div id="chatbot-bubble" style="background:#0d7147;color:#fff;border-radius:20px 20px 20px 4px;padding:14px 18px;font-size:13.5px;line-height:1.5;box-shadow:0 4px 24px rgba(13,113,71,0.25);cursor:pointer;position:relative;">
+      <div style="font-weight:700;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;opacity:0.75;margin-bottom:6px;">🌿 Agro AI · Guía</div>
+      <div id="chatbot-msg">¡Bienvenido! Estás en la página de inicio. Aquí puedes conocer la propuesta de gobernanza agroalimentaria con IA explicable.</div>
+      <div id="chatbot-close" style="position:absolute;top:10px;right:14px;font-size:16px;opacity:0.6;cursor:pointer;" title="Minimizar">✕</div>
+    </div>
+    <div id="chatbot-dot" style="display:none;background:#0d7147;color:#fff;border-radius:50%;width:48px;height:48px;place-items:center;box-shadow:0 4px 16px rgba(13,113,71,0.3);cursor:pointer;font-size:22px;display:none;align-items:center;justify-content:center;">🌿</div>
+  </div>
+
+  <script>
+  (function(){
+    var sections = [
+      { id: null, msg: '¡Bienvenido! Estás en la página de inicio. Aquí puedes conocer la propuesta de gobernanza agroalimentaria con IA explicable.' },
+      { id: 'solucion', msg: '📐 Sección: Arquitectura de valor. Aquí se muestra cómo la solución integra captura ciudadana, validación de evidencia, análisis inteligente y auditoría para cerrar el ciclo de gobernanza agropecuaria.' },
+      { id: 'participacion', msg: '🤝 Sección: Participación Activa. El usuario no es espectador: es fuente activa. Puedes ver el flujo desde el reporte en Telegram hasta la Auditoría de Impacto Dispar LATAM.' },
+      { id: 'analisis', msg: '📊 Sección: Análisis. Aquí se visualizan los scores de riesgo, el nivel de confianza del modelo y los indicadores de desperdicio alimentario calculados por la IA explicable.' },
+      { id: 'auditoria', msg: '🔒 Sección: Auditoría. Cada decisión queda registrada con hash inmutable para garantizar trazabilidad institucional y control externo.' },
+      { id: 'dashboard', msg: '🗺️ Sección: Dashboard territorial. Vista consolidada de los reportes ciudadanos, alertas priorizadas y estados de los casos activos en el territorio.' },
+    ];
+
+    var bubble = document.getElementById('chatbot-bubble');
+    var msgEl = document.getElementById('chatbot-msg');
+    var closeBtn = document.getElementById('chatbot-close');
+    var dot = document.getElementById('chatbot-dot');
+    var current = '';
+
+    closeBtn.addEventListener('click', function(e){
+      e.stopPropagation();
+      bubble.style.display = 'none';
+      dot.style.display = 'flex';
+    });
+    dot.addEventListener('click', function(){
+      dot.style.display = 'none';
+      bubble.style.display = 'block';
+    });
+
+    function updateMsg(){
+      var scrollY = window.scrollY + window.innerHeight * 0.4;
+      var active = sections[0];
+      sections.forEach(function(s){
+        if(!s.id) return;
+        var el = document.getElementById(s.id);
+        if(el && el.offsetTop <= scrollY) active = s;
+      });
+      if(active.id !== current){
+        current = active.id;
+        msgEl.style.opacity = '0';
+        setTimeout(function(){
+          msgEl.textContent = active.msg;
+          msgEl.style.transition = 'opacity 0.4s';
+          msgEl.style.opacity = '1';
+        }, 200);
+      }
+    }
+
+    window.addEventListener('scroll', updateMsg, {passive:true});
+    updateMsg();
+  })();
+  </script>
 </body>
 </html>
 
