@@ -1,16 +1,15 @@
 {% extends "governance/base.html" %}
-{% block title %}Integridad — Agro Governance{% endblock %}
+{% block title %}Integridad — Agro AI Governance{% endblock %}
 {% block content %}
 <div class="page-header">
   <div class="page-label">Cadena de auditoría</div>
   <h1>Verificación de integridad</h1>
   <p class="page-desc">
-    Cada evento encadena el hash del anterior. Una alteración en la base de datos
-    invalida la cadena completa.
+    Cada evento encadena el hash del anterior. Una alteración no autorizada en la base de datos invalida la cadena completa.
   </p>
 </div>
 
-<div class="stats-row" style="grid-template-columns: repeat(2, 1fr); max-width:480px;">
+<div class="stats-row" style="grid-template-columns: repeat(2, 1fr); max-width:540px;">
   <div class="stat-box">
     <div class="value">{{ result.total_events }}</div>
     <div class="label">Eventos registrados</div>
@@ -18,7 +17,7 @@
   <div class="stat-box">
     <div class="value" style="font-size:1.25rem; padding-top:4px;">
       {% if result.valid_chain %}
-        <span class="pill ok">Válida</span>
+        <span class="pill ok">Cadena Válida</span>
       {% else %}
         <span class="pill bad">Comprometida</span>
       {% endif %}
@@ -28,14 +27,14 @@
 </div>
 
 {% if not result.valid_chain %}
-<div class="card" style="border-color:#fecaca; background:var(--bad-bg);">
-  <p style="margin:0; color:var(--bad); font-size:0.875rem;">
-    Eventos afectados: {{ result.invalid_event_ids|join:", " }}
+<div class="card" style="border-color:#fca5a5; background:#fef2f2; margin-top:20px;">
+  <p style="margin:0; color:#b91c1c; font-size:14px; font-weight: 700;">
+    ATENCIÓN: Se detectó una ruptura de integridad en los siguientes eventos: {{ result.invalid_event_ids|join:", " }}
   </p>
 </div>
 {% endif %}
 
-<h2>Últimos eventos</h2>
+<h2>Últimos eventos de la cadena</h2>
 <div class="table-wrap">
   <table class="data-table">
     <thead>
@@ -50,11 +49,11 @@
     <tbody>
       {% for ev in events %}
       <tr>
-        <td>{{ ev.id }}</td>
+        <td><strong>{{ ev.id }}</strong></td>
         <td class="mono">{{ ev.endpoint }}</td>
         <td>
           {% if ev.batch_id %}
-            <a href="{% url 'governance:batch_overview' ev.batch_id %}">#{{ ev.batch_id }}</a>
+            <strong><a href="{% url 'governance:batch_overview' ev.batch_id %}">#{{ ev.batch_id }}</a></strong>
           {% else %}—{% endif %}
         </td>
         <td class="mono">{{ ev.event_hash|slice:":14" }}…</td>

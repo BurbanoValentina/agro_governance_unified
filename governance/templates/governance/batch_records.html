@@ -1,13 +1,11 @@
 {% extends "governance/base.html" %}
 {% block title %}Registros — Lote #{{ batch.id }}{% endblock %}
-{% block sub_nav %}{% include "governance/_batch_nav.html" %}{% endblock %}
 {% block content %}
 <div class="page-header">
   <div class="page-label">Registros · Lote #{{ batch.id }}</div>
   <h1>Detalle de registros</h1>
   <p class="page-desc">
-    Mostrando {{ total_shown }} de {{ batch.total_records }} registros,
-    ordenados por score de riesgo descendente.
+    Mostrando {{ total_shown }} de {{ batch.total_records }} registros, ordenados por score de riesgo descendente.
   </p>
 </div>
 
@@ -25,10 +23,10 @@
     <tbody>
       {% for rec in records %}
       <tr>
-        <td class="mono">{{ rec.record_id }}</td>
-        <td>{{ rec.risk_score }}</td>
+        <td class="mono"><strong>{{ rec.record_id }}</strong></td>
+        <td style="font-weight:700;">{{ rec.risk_score }}</td>
         <td>{% include "governance/_risk_pill.html" with risk_class=rec.risk_class %}</td>
-        <td>{{ rec.rule_hits|length }}</td>
+        <td><span class="pill neutral" style="font-size:12px; font-weight:700;">{{ rec.rule_hits|length }}</span></td>
         <td class="mono">{{ rec.input_hash|slice:":12" }}…</td>
       </tr>
       {% endfor %}

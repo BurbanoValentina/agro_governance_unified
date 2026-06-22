@@ -15,6 +15,7 @@ from .charts import (
     top_rules_chart,
 )
 from .forms import CSVUploadForm
+from .food_waste_charts import food_waste_audit_charts
 from .models import AuditEvent, UploadBatch, ValidationRecord
 from .rules_engine.hash_utils import canonical_hash
 from .rules_engine.validator import validate_row
@@ -199,6 +200,7 @@ def batch_analytics_view(request, batch_id):
         "nav_section": "batches",
     }
     context.update(_batch_chart_context(batch))
+    context["food_waste_charts"] = food_waste_audit_charts()
     return render(request, "governance/batch_analytics.html", context)
 
 

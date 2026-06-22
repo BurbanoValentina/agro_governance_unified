@@ -1,23 +1,24 @@
 {% extends "governance/base.html" %}
-{% block title %}Análisis en vivo — Agro Governance{% endblock %}
+{% block title %}Análisis en vivo — Agro AI Governance{% endblock %}
 {% block content %}
 <div class="page-header">
   <div class="page-label">Sección de análisis</div>
   <h1>Análisis en tiempo real</h1>
   <p class="page-desc">
-    Carga un CSV y observa cómo se evalúa cada registro. Los resultados aparecen
-    en la tabla conforme avanza el procesamiento.
+    Carga un archivo CSV de descartes y observa la priorización de riesgos y auditoría de integridad conforme avanza el procesamiento.
   </p>
 </div>
 
 <div class="card" id="upload-panel">
-  <form id="stream-upload-form" class="upload-row" method="post" enctype="multipart/form-data" data-stream-url="{% url 'governance:analyze_stream' %}">
+  <form id="stream-upload-form" class="upload-row" method="post" enctype="multipart/form-data" data-stream-url="{% url 'governance:analyze_stream' %}" style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap;">
     {% csrf_token %}
-    {{ form.csv_file }}
-    <button id="stream-submit-btn" class="btn" type="submit">Iniciar análisis</button>
+    <div style="flex: 1; min-width: 280px; position: relative;">
+      {{ form.csv_file }}
+    </div>
+    <button id="stream-submit-btn" class="btn btn-primary" type="submit">Iniciar análisis</button>
   </form>
   {% if form.csv_file.errors %}
-    <p style="color: var(--bad); margin-top:12px; font-size:0.875rem;">{{ form.csv_file.errors|striptags }}</p>
+    <p style="color: var(--danger); margin-top:12px; font-size:14px; font-weight: 600;">{{ form.csv_file.errors|striptags }}</p>
   {% endif %}
 </div>
 
@@ -28,15 +29,15 @@
       <div class="label">Total</div>
     </div>
     <div class="stat-box">
-      <div class="value" style="color:var(--ok)" id="sum-confiable">0</div>
+      <div class="value" style="color:var(--green-strong)" id="sum-confiable">0</div>
       <div class="label">Confiable</div>
     </div>
     <div class="stat-box">
-      <div class="value" style="color:var(--warn)" id="sum-revision">0</div>
+      <div class="value" style="color:var(--amber)" id="sum-revision">0</div>
       <div class="label">Revisión</div>
     </div>
     <div class="stat-box">
-      <div class="value" style="color:var(--bad)" id="sum-noapto">0</div>
+      <div class="value" style="color:var(--danger)" id="sum-noapto">0</div>
       <div class="label">No apto</div>
     </div>
   </div>
@@ -69,7 +70,7 @@
 </div>
 
 <div id="idle-panel" class="card empty-state">
-  Selecciona un archivo CSV y pulsa <strong>Iniciar análisis</strong> para ver los resultados aquí.
+  Selecciona un archivo CSV y pulsa <strong>Iniciar análisis</strong> para ver los resultados aquí en tiempo real.
 </div>
 {% endblock %}
 
@@ -89,7 +90,7 @@
     const sumConfiable = document.getElementById("sum-confiable");
     const sumRevision = document.getElementById("sum-revision");
     const sumNoApto = document.getElementById("sum-noapto");
-
+ 
     const classLabels = {
       CONFIABLE: '<span class="pill ok">Confiable</span>',
       REQUIERE_REVISION_HUMANA: '<span class="pill warn">Revisión</span>',
